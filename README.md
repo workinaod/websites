@@ -4,3 +4,4 @@ Concept websites for local businesses, published with GitHub Pages so they can b
 
 - [Legends Pizza Co.](https://workinaod.github.io/websites/legends/) (Almaden, San Jose and Cupertino): a website concept, not the shop's official site. Every page carries a concept banner and a noindex tag.
 - [Fast Express Pizza & Pasta](https://workinaod.github.io/websites/fast-express/) (San Jose): a website concept, not the shop's official site. Every page carries a concept banner and a noindex tag.
+- [Premier Pizza](https://workinaod.github.io/websites/premier/) (Rivermark Plaza, Santa Clara): a website concept, not the shop's official site. Every page carries a concept banner and a noindex tag.
