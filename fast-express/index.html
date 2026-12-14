@@ -141,13 +141,14 @@ html[data-season="thanksgiving"] { --k1: #FFE3A8; --k2: #3E1906; --c1: #7A3412; 
   --th: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='40'><polygon points='20.0,8.0 22.6,15.9 30.1,13.9 25.3,19.9 28.8,23.4 23.1,24.1 20.0,23.9 16.9,24.1 11.2,23.4 14.7,19.9 9.9,13.9 17.4,15.9' fill='%23F2A93B' stroke='%23F2A93B' stroke-width='1.2' stroke-linejoin='round'/><path d='M20.0,21.0 l0.0,7.2' stroke='%23F2A93B' stroke-width='1.6'/><g transform='translate(30 -30)'><polygon points='22.4,43.4 22.3,47.9 26.4,48.3 22.9,50.4 24.0,52.8 21.0,52.2 19.5,51.4 17.8,51.0 15.1,49.6 17.5,48.4 16.2,44.6 19.6,46.9' fill='%23FFD98A' stroke='%23FFD98A' stroke-width='1.2' stroke-linejoin='round'/><path d='M20.0,50.0 l-0.6,3.6' stroke='%23FFD98A' stroke-width='1.6'/></g></svg>"); }
 /* on big screens the flyer stops growing and hangs centered on the shop's brick wall, which runs out to both sides */
 .sheet { position: relative; overflow: hidden; background: linear-gradient(rgba(48,14,6,.34), rgba(48,14,6,.34)), var(--brick); }
-.sheen { position: fixed; inset: 0; z-index: 25; pointer-events: none; mix-blend-mode: screen; overflow: hidden; }
-.sheen::before { content: ""; position: absolute; top: -30%; bottom: -30%; left: -60%; width: 220%;
+.sheen { position: fixed; left: 0; top: 0; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); z-index: 25; pointer-events: none; overflow: hidden; }   /* plain white light: the same as a screen blend, without the whole-screen redraw a blend costs every frame */
+/* the box is cut down to the part of the flyer on screen (by script); the light inside stays laid out against the whole screen */
+.sheen::before { content: ""; position: absolute; top: calc(var(--oy, 0px) - 30 * var(--vh)); height: calc(160 * var(--vh)); left: calc(var(--ox, 0px) - 60 * var(--vw)); width: calc(220 * var(--vw));
   background: linear-gradient(104deg, transparent 38%, rgba(255,255,255,.022) 43%, rgba(255,255,255,.073) 47.6%, rgba(255,255,255,.154) 49%, rgba(255,255,255,.154) 50%, rgba(255,255,255,.073) 51.2%, rgba(255,255,255,.028) 53%, rgba(255,255,255,.061) 54.6%, rgba(255,255,255,.028) 56.2%, transparent 61%);
   transform: translateX(var(--sheen, 0%)); }
-.sheen::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 40% at 18% 6%, rgba(255,255,255,.096), transparent 70%), linear-gradient(118deg, transparent 52%, rgba(255,255,255,.042) 64%, rgba(255,255,255,.066) 68%, rgba(255,255,255,.042) 72%, transparent 84%); }
-.shade { position: fixed; inset: 0; z-index: 24; pointer-events: none; mix-blend-mode: multiply;
-  background: radial-gradient(130% 90% at 30% 20%, transparent 50%, rgba(120,80,30,.09)), linear-gradient(104deg, transparent 30%, rgba(120,80,30,.04) 70%); }
+.sheen::after { content: ""; position: absolute; left: var(--ox, 0px); top: var(--oy, 0px); width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); background: radial-gradient(60% 40% at 18% 6%, rgba(255,255,255,.096), transparent 70%), linear-gradient(118deg, transparent 52%, rgba(255,255,255,.042) 64%, rgba(255,255,255,.066) 68%, rgba(255,255,255,.042) 72%, transparent 84%); }
+.shade { position: fixed; inset: 0; z-index: 24; pointer-events: none;
+  background: radial-gradient(130% 90% at 30% 20%, transparent 50%, rgba(120,78,28,.09)), linear-gradient(104deg, transparent 30%, rgba(120,78,28,.04) 70%); }
 .grain { position: fixed; inset: 0; z-index: 24; pointer-events: none; opacity: .05;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
@@ -195,11 +196,11 @@ html[data-season="thanksgiving"] { --k1: #FFE3A8; --k2: #3E1906; --c1: #7A3412; 
 .lamp { --lw: clamp(34px, calc(7 * var(--vw)), 60px); position: absolute; top: calc(clamp(18px, calc(4.4 * var(--vw)), 38px) + 6px + var(--sw) / 2 - var(--lw) / 3); width: var(--lw); transform: translateX(-50%); }
 .lamp svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(2px 4px 3px rgba(0,0,0,.5)); }
 
-.lamp::before { content: ""; position: absolute; left: 50%; top: 72%; width: 260%; aspect-ratio: 1.6; transform: translate(-50%, -38%); pointer-events: none; mix-blend-mode: screen;
+.lamp::before { content: ""; position: absolute; left: 50%; top: 72%; width: 260%; aspect-ratio: 1.6; transform: translate(-50%, -38%); pointer-events: none;
   background: radial-gradient(closest-side, rgba(255,214,150,.42), rgba(255,200,130,.12) 55%, rgba(255,200,130,0)); }   /* the bulb lights the bricks around its shade */
 .lamp.l1 { left: 30%; } .lamp.l2 { left: 70%; }
 .lamp svg { transform-origin: 50% 0; } .lamp.l1 svg { transform: scaleX(-1); }   /* necks bow outward like a pair; the shades hang straight down */
-.lamp svg.beam { position: absolute; left: 0; top: 0; width: 100%; height: auto; filter: none; mix-blend-mode: screen; pointer-events: none; }   /* the cone: part of the lamp drawing, so it leaves the bulb along the shade */
+.lamp svg.beam { position: absolute; left: 0; top: 0; width: 100%; height: auto; filter: none; pointer-events: none; }   /* the cone: part of the lamp drawing, so it leaves the bulb along the shade */
  .lamp.l3, .lamp.l4 { display: none; }
 @media (min-width: 100000px) { .lamp.l1 { left: 26%; } .lamp.l2 { left: 74%; } .lamp.l3 { display: block; left: 50%; } }
 @media (min-width: 100000px) { .sign { grid-template-columns: auto auto; grid-template-areas: "l1 l2" "sub sub"; column-gap: .32em; font-size: min(calc(8 * var(--vw)), 140px); padding: 62px var(--pad) 34px; } .cl { font-size: min(calc(8 * var(--vw)), 140px); } .sub2 { margin-top: 16px; } }
@@ -291,8 +292,8 @@ html[data-season="thanksgiving"] { --k1: #FFE3A8; --k2: #3E1906; --c1: #7A3412; 
 /* the wordmark: one stroke - the swoosh under Fast sweeps left, slips behind EXPRESS and leaves as speed lines; EXPRESS green over a slipped red; a Pizza & Pasta ribbon framing both */
 .sign.mk { position: relative; display: block; padding: 30px 0 4px; } .sign.mk .wm { position: relative; display: block; width: min(100%, 548px, calc(72 * var(--vh)));   /* on wide, short screens it gives way so the video peeks in */ height: auto; margin: 0 auto; overflow: visible; }
 /* where the two lamps land: warm pools on the paper behind the sign */
-.sign.mk::before { content: ""; position: absolute; inset: -40px 0 -20px; pointer-events: none; mix-blend-mode: multiply;
-  background: radial-gradient(34% 46% at 39% 46%, rgba(255,196,110,.30), transparent 72%), radial-gradient(34% 46% at 61% 46%, rgba(255,196,110,.30), transparent 72%); }
+.sign.mk::before { content: ""; position: absolute; inset: -40px 0 -20px; pointer-events: none;
+  background: radial-gradient(34% 46% at 39% 46%, rgba(255,192,101,.30), transparent 72%), radial-gradient(34% 46% at 61% 46%, rgba(255,192,101,.30), transparent 72%); }
 @media (max-width: 639px) { .title .sign.mk { padding-top: 40px; } }
 @media (max-width: 379px) { .title .sign.mk { padding-top: 76px; } }   /* the narrowest phones: Fast drops below the sign instead of crowding it */   /* phones: Fast sits beside the hanging OPEN sign, EXPRESS clears it */
 /* the tape: their kitchen on worn VHS, printed almost edge to edge, its edges washing out into the paper; the drawn pizza stays only as the placeholder's source */
@@ -307,14 +308,14 @@ html[data-season="thanksgiving"] { --k1: #FFE3A8; --k2: #3E1906; --c1: #7A3412; 
 .slot.is-clipped { position: relative; z-index: 8; }
 .slot .snip { z-index: 9; }   /* scissors stay on the cut line, above a neighbouring hole */
 /* paper tooth: grain, short fibres and the odd speck, over the ink too, the way print sits in uncoated stock; sized to the screen, not the zoom */
-.tooth { position: absolute; inset: 0; z-index: 7; pointer-events: none; mix-blend-mode: multiply;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .24  0 0 0 1.6 -.62'/></filter><filter id='f' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='turbulence' baseFrequency='0.06' numOctaves='1' seed='12' stitchTiles='stitch' result='t'/><feColorMatrix in='t' values='0 0 0 0 0.42  0 0 0 0 0.34  0 0 0 0 0.23  -42 0 0 0 1' result='l'/><feTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='1' seed='5' stitchTiles='stitch' result='m'/><feColorMatrix in='m' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -5.6' result='mm'/><feComposite in='l' in2='mm' operator='in'/></filter><filter id='h' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='turbulence' baseFrequency='0.085' numOctaves='1' seed='31' stitchTiles='stitch' result='t'/><feColorMatrix in='t' values='0 0 0 0 0.5  0 0 0 0 0.40  0 0 0 0 0.28  -42 0 0 0 1' result='l'/><feTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='1' seed='9' stitchTiles='stitch' result='m'/><feColorMatrix in='m' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -5.6' result='mm'/><feComposite in='l' in2='mm' operator='in'/></filter><filter id='k' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='1' seed='14' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 22 -15.4'/></filter><rect width='100%25' height='100%25' filter='url(%23g)' opacity='0.28'/><rect width='100%25' height='100%25' filter='url(%23f)' opacity='0.34'/><rect width='100%25' height='100%25' filter='url(%23h)' opacity='0.26'/><rect width='100%25' height='100%25' filter='url(%23k)' opacity='0.22'/></svg>") 0 0 / calc(300px / var(--z, 1)) calc(300px / var(--z, 1)); }
+.tooth { position: absolute; inset: 0; z-index: 7; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.09  0 0 0 0 0.0706  0 0 0 0 0.0442  0 0 0 1.6 -.62'/></filter><filter id='f' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='turbulence' baseFrequency='0.06' numOctaves='1' seed='12' stitchTiles='stitch' result='t'/><feColorMatrix in='t' values='0 0 0 0 0.084  0 0 0 0 0.0666  0 0 0 0 0.0423  -42 0 0 0 1' result='l'/><feTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='1' seed='5' stitchTiles='stitch' result='m'/><feColorMatrix in='m' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -5.6' result='mm'/><feComposite in='l' in2='mm' operator='in'/></filter><filter id='h' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='turbulence' baseFrequency='0.085' numOctaves='1' seed='31' stitchTiles='stitch' result='t'/><feColorMatrix in='t' values='0 0 0 0 0.1  0 0 0 0 0.0784  0 0 0 0 0.0515  -42 0 0 0 1' result='l'/><feTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='1' seed='9' stitchTiles='stitch' result='m'/><feColorMatrix in='m' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -5.6' result='mm'/><feComposite in='l' in2='mm' operator='in'/></filter><filter id='k' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='1' seed='14' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.04  0 0 0 0 0.0294  0 0 0 0 0.0184  0 0 0 22 -15.4'/></filter><rect width='100%25' height='100%25' filter='url(%23g)' opacity='0.1624'/><rect width='100%25' height='100%25' filter='url(%23f)' opacity='0.1972'/><rect width='100%25' height='100%25' filter='url(%23h)' opacity='0.1508'/><rect width='100%25' height='100%25' filter='url(%23k)' opacity='0.1276'/></svg>") 0 0 / calc(300px / var(--z, 1)) calc(300px / var(--z, 1)); }
 /* the flyer is a real sheet: lightly crumpled, with the two creases from being folded in thirds as a mailer; it shades the ink too */
-.crinkle { position: absolute; inset: 0; z-index: 7; pointer-events: none; mix-blend-mode: soft-light; opacity: .75;
-  background: radial-gradient(70% 900px at 50% 0, rgba(255,255,255,.55), rgba(255,255,255,0) 70%), radial-gradient(320px 260px at 0 100%, rgba(0,0,0,.5), rgba(0,0,0,0)), radial-gradient(320px 260px at 100% 100%, rgba(0,0,0,.5), rgba(0,0,0,0)), radial-gradient(240px 200px at 0 0, rgba(0,0,0,.32), rgba(0,0,0,0)), radial-gradient(240px 200px at 100% 0, rgba(0,0,0,.32), rgba(0,0,0,0)), linear-gradient(90deg, rgba(0,0,0,.22), rgba(0,0,0,0) 7%, rgba(0,0,0,0) 93%, rgba(0,0,0,.22)),
-    linear-gradient(to bottom, transparent calc(33.33% - 26px), rgba(0,0,0,.16) calc(33.33% - 8px), rgba(0,0,0,.42) calc(33.33% - 1px), rgba(255,255,255,.95) calc(33.33% + 1px), rgba(255,255,255,.25) calc(33.33% + 10px), transparent calc(33.33% + 34px)),
-    linear-gradient(to bottom, transparent calc(66.67% - 26px), rgba(0,0,0,.16) calc(66.67% - 8px), rgba(0,0,0,.42) calc(66.67% - 1px), rgba(255,255,255,.95) calc(66.67% + 1px), rgba(255,255,255,.25) calc(66.67% + 10px), transparent calc(66.67% + 34px)),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'><filter id='w' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'><feTurbulence type='turbulence' baseFrequency='.0042 .0052' numOctaves='4' seed='17' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='6' diffuseConstant='1.1' lighting-color='%23fff'><feDistantLight azimuth='235' elevation='48'/></feDiffuseLighting><feComponentTransfer><feFuncR type='linear' slope='2.2' intercept='-1.3'/><feFuncG type='linear' slope='2.2' intercept='-1.3'/><feFuncB type='linear' slope='2.2' intercept='-1.3'/></feComponentTransfer></filter><rect width='100%25' height='100%25' filter='url(%23w)'/></svg>") 0 0 / 1000px 1000px; }
+.crinkle { position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: .75;
+  background: radial-gradient(70% 900px at 50% 0, rgba(255,255,255,0.143), rgba(255,255,255,0) 70%), radial-gradient(320px 260px at 0 100%, rgba(0,0,0,0.035), rgba(0,0,0,0)), radial-gradient(320px 260px at 100% 100%, rgba(0,0,0,0.035), rgba(0,0,0,0)), radial-gradient(240px 200px at 0 0, rgba(0,0,0,0.0224), rgba(0,0,0,0)), radial-gradient(240px 200px at 100% 0, rgba(0,0,0,0.0224), rgba(0,0,0,0)), linear-gradient(90deg, rgba(0,0,0,0.0154), rgba(0,0,0,0) 7%, rgba(0,0,0,0) 93%, rgba(0,0,0,0.0154)),
+    linear-gradient(to bottom, transparent calc(33.33% - 26px), rgba(0,0,0,0.0112) calc(33.33% - 8px), rgba(0,0,0,0.0294) calc(33.33% - 1px), rgba(255,255,255,0.247) calc(33.33% + 1px), rgba(255,255,255,0.065) calc(33.33% + 10px), transparent calc(33.33% + 34px)),
+    linear-gradient(to bottom, transparent calc(66.67% - 26px), rgba(0,0,0,0.0112) calc(66.67% - 8px), rgba(0,0,0,0.0294) calc(66.67% - 1px), rgba(255,255,255,0.247) calc(66.67% + 1px), rgba(255,255,255,0.065) calc(66.67% + 10px), transparent calc(66.67% + 34px)),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'><filter id='wd' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'><feTurbulence type='turbulence' baseFrequency='.0042 .0052' numOctaves='4' seed='17' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='6' diffuseConstant='1.1' lighting-color='%23fff'><feDistantLight azimuth='235' elevation='48'/></feDiffuseLighting><feComponentTransfer><feFuncR type='linear' slope='2.2' intercept='-1.3'/><feFuncG type='linear' slope='2.2' intercept='-1.3'/><feFuncB type='linear' slope='2.2' intercept='-1.3'/></feComponentTransfer><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.14 0 0 0 0.07'/></filter><filter id='wl' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'><feTurbulence type='turbulence' baseFrequency='.0042 .0052' numOctaves='4' seed='17' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='6' diffuseConstant='1.1' lighting-color='%23fff'><feDistantLight azimuth='235' elevation='48'/></feDiffuseLighting><feComponentTransfer><feFuncR type='linear' slope='2.2' intercept='-1.3'/><feFuncG type='linear' slope='2.2' intercept='-1.3'/><feFuncB type='linear' slope='2.2' intercept='-1.3'/></feComponentTransfer><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.52 0 0 0 -0.26'/></filter><rect width='100%25' height='100%25' filter='url(%23wd)'/><rect width='100%25' height='100%25' filter='url(%23wl)'/></svg>") 0 0 / 1000px 1000px; }
 .title { grid-area: title; position: relative; } .hero { grid-area: hero; }
 @media (max-width: 639px) { .title .sign { padding-top: 92px; } }   /* phones: the title starts below the hanging OPEN sign */
 .deals { grid-area: deals; margin-top: 40px; } .deals2 { grid-area: d2; } .menu { grid-area: menu; margin-top: 56px; }
@@ -725,11 +726,15 @@ html[data-season="thanksgiving"] { --k1: #FFE3A8; --k2: #3E1906; --c1: #7A3412; 
 .scrim { position: fixed; inset: 0; z-index: 50; background: rgba(15,10,5,.55); display: none; } .scrim.open { display: block; }
 /* the pop-ups are coupons cut out of the flyer: hand-cut edge along the dashed line, green coupon tab on top */
 .slip { position: fixed; z-index: 51; left: 50%; top: 50%; width: min(560px, calc(calc(100 * var(--vw)) - 20px)); max-height: calc(calc(100 * var(--dvh)) - 40px); display: none; flex-direction: column; padding: 9px;
-  transform: translate(-50%, -50%) rotate(-.8deg); filter: drop-shadow(0 14px 22px rgba(0,0,0,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+  transform: translate(-50%, -50%) rotate(-.8deg); }
 .slip.open { display: flex; }
 .slip::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper-tex), #FFFDF6; clip-path: var(--cut, none); }
 .slip::after { content: ""; position: absolute; inset: 4px; z-index: -1; border: 2px dashed #1B1714; clip-path: var(--cut-in, none); pointer-events: none; }
 .slip > * { position: relative; background: var(--paper-tex), var(--paper); }   /* same card stock as the flyer */
+/* the slip's shadow is cast by a plain cut-out of its shape behind it, not by the whole slip: a shadow filter over the slip itself was redrawn on every
+   frame that anything inside moved (the build-your-own toppings), which is what made those pop-ups stutter */
+.slip > .s-drop { position: absolute; inset: 0; z-index: -2; background: none; pointer-events: none; filter: drop-shadow(0 14px 22px rgba(0,0,0,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+.s-drop::before { content: ""; position: absolute; inset: 0; background: #FFFDF6; clip-path: var(--cut, none); }
 .slip > .s-head { border-radius: 0; }
 @media (min-width: 100000px) { .slip { transform: translate(-50%, -50%) rotate(-1deg); max-height: calc(84 * var(--vh)); } }
 .slip > .s-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 12px 9px 16px; background: #0F7036; border-bottom: 3px solid var(--green-d); }   /* deep enough for the small yellow line */
@@ -943,13 +948,13 @@ html[data-season="thanksgiving"] { --k1: #FFE3A8; --k2: #3E1906; --c1: #7A3412; 
 </nav>
 
 <div class="scrim" id="scrim"></div>
-<section class="slip" id="form" role="dialog" aria-modal="true" aria-labelledby="fmTitle" tabindex="-1">
+<section class="slip" id="form" role="dialog" aria-modal="true" aria-labelledby="fmTitle" tabindex="-1"><i class="s-drop" aria-hidden="true"></i>
   <div class="s-head"><div><h3 id="fmTitle">Order form</h3><small id="fmSub"></small></div><button class="s-x" type="button" aria-label="Close" data-close>&#10005;</button></div>
   <div class="s-photo" id="fmPhoto" hidden></div>
   <div class="s-body" id="fmBody"></div>
   <div class="s-foot"><div class="s-total" id="fmTotal">$0.00<small>Before tax and delivery</small></div><button class="stamp" type="button" id="fmAdd">Add to order</button></div>
 </section>
-<section class="slip" id="order" role="dialog" aria-modal="true" aria-labelledby="orTitle" tabindex="-1">
+<section class="slip" id="order" role="dialog" aria-modal="true" aria-labelledby="orTitle" tabindex="-1"><i class="s-drop" aria-hidden="true"></i>
   <div class="s-head"><div><h3 id="orTitle">Your order</h3><small>Read it off when you call</small></div><button class="s-x" type="button" aria-label="Close" data-close>&#10005;</button></div>
   <div class="s-body"><ul class="lines" id="lines"></ul></div>
   <div class="s-foot" id="orFoot"><div class="s-total" id="orTotal"><span class="t-sum">$0.00</span><small class="t-tax"></small><small class="t-more">Plus delivery fee, if any</small></div><a class="stamp call" href="tel:+14089345934">Call 934-5934</a></div>
@@ -1707,11 +1712,14 @@ addEventListener("resize", alignHoles); new ResizeObserver(alignHoles).observe(d
   setTimeout(go, 2000 + Math.random() * 2500); })();
 
 // ---------- gloss: only the flyer sheet is glossy; the brick wall around it stays matte ----------
-(() => { const el = $("#sheen"), page = $(".spread"); let raf = 0;
+(() => { const el = $("#sheen"), page = $(".spread"); let raf = 0, last = "";
   const mask = () => { raf = 0; const z = window.PZ, H = innerHeight, r = page.getBoundingClientRect(), t = Math.max(0, Math.min(H, r.top)) / z, b = Math.max(0, Math.min(H, r.bottom)) / z;
     const l = Math.max(0, r.left) / z, rt = Math.min(innerWidth, r.right) / z;
-    const g = `linear-gradient(to bottom, transparent ${t}px, #000 ${t}px, #000 ${b}px, transparent ${b}px), linear-gradient(to right, transparent ${l}px, #000 ${l}px, #000 ${rt}px, transparent ${rt}px)`;
-    el.style.webkitMaskImage = g; el.style.maskImage = g; el.style.webkitMaskComposite = "source-in"; el.style.maskComposite = "intersect"; };
+    // a plain box clip, not a mask: a mask made the browser redraw the whole screen on every scrolled frame
+    const g = [t, b, l, rt].map(v => v.toFixed(2)).join();
+    if (g === last) return; last = g;   // most of the page sits mid-sheet, where nothing changes
+    const st = el.style; st.left = l + "px"; st.top = t + "px"; st.width = Math.max(0, rt - l) + "px"; st.height = Math.max(0, b - t) + "px";
+    st.setProperty("--ox", -l + "px"); st.setProperty("--oy", -t + "px"); };
   const ask = () => raf || (raf = requestAnimationFrame(mask));
   addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); new ResizeObserver(ask).observe(page); mask(); document.fonts && document.fonts.ready.then(ask); })();
 
