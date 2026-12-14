@@ -350,7 +350,7 @@ p { text-wrap: pretty; margin: 0; }
 
 .kiosk { position: absolute; z-index: 3; left: 50%; top: 160px; translate: -50% 0; width: min(calc(100% - 56px), 320px); perspective: 900px; animation: float 6.5s ease-in-out infinite; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
-.kbody { position: relative; background: rgba(18,15,14,.36); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15); border-radius: 16px; padding: 12px; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2,.7,.3,1);
+.kbody { position: relative; background: rgba(18,15,14,.8); border-radius: 16px; padding: 12px; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2,.7,.3,1);
   box-shadow: 0 0 0 1px #3E3833, inset 0 1px 0 rgba(255,255,255,.12), 0 7px 0 #060504, 0 9px 0 #2A2522, 0 34px 50px -6px rgba(0,0,0,.75), 0 0 60px rgba(255,236,200,.10); }   /* the 7px under-edge is the slab's thickness */
 .kbody::after { content: ""; position: absolute; inset: 14px; border-radius: 6px; pointer-events: none; background: linear-gradient(118deg, rgba(255,255,255,.07), rgba(255,255,255,0) 34%); }   /* reflection on the glass (rule 8 exception: glass) */
 .kiosk .scr { background: rgba(20,17,15,.42); border-radius: 8px; padding: var(--s3) var(--s3) var(--s4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }   /* frosted glass: the wall behind blurs through */
@@ -685,7 +685,7 @@ dialog.pop.side .in { max-height: min(560px, calc(100dvh / var(--zv, 1) - var(--
 
 /* picking a rack: four tiles on a dark glass bar, each with a little fan of its cards; the one you're on is lit and its fan opens.
    The bar rides along at the top while you browse */
-.dividers { position: sticky; top: 0; z-index: 30; margin: 10px 0 6px; padding: 10px; background: rgba(14,10,8,.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 1px 0 rgba(255,255,255,.06), 0 14px 18px -14px rgba(0,0,0,.9); }
+.dividers { position: sticky; top: 0; z-index: 30; margin: 10px 0 6px; padding: 10px; background: rgba(14,10,8,.96); box-shadow: 0 1px 0 rgba(255,255,255,.06), 0 14px 18px -14px rgba(0,0,0,.9); }
 .sets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 1120px; margin: 0 auto; }
 .dv { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; min-width: 0; min-height: 62px; padding: 8px 12px 8px 8px; border: 0; border-radius: 14px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); color: #E6DCCB; text-align: left; cursor: pointer; transition: background .15s ease, box-shadow .15s ease; }
 .dv .fan { position: relative; flex: none; width: 38px; height: 42px; }
@@ -712,7 +712,7 @@ dialog.pop.side .in { max-height: min(560px, calc(100dvh / var(--zv, 1) - var(--
 
 /* the viewer: the card pulled out of its toploader, close up. Tilt it, turn it over, pick a size and add it */
 .viewer { width: min(calc(100% - 48px), 780px); max-width: none; height: fit-content; max-height: calc(100dvh / var(--zv, 1) - 48px); margin: auto; padding: 0; border: 0; border-radius: 18px; background: #151112; color: var(--cream); overflow: auto; box-shadow: inset 0 0 0 1px rgba(201,166,90,.45), 0 30px 60px rgba(0,0,0,.7); }   /* a pop-up panel at every width, the rack showing around it */
-.viewer::backdrop { background: rgba(8,5,3,.74); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.viewer::backdrop { background: rgba(8,5,3,.86); }
 .v-in { position: relative; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0 36px; padding: 32px 40px 30px 32px; align-items: center; }
 .v-x { position: absolute; z-index: 3; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(244,239,228,.6); background: rgba(14,10,8,.6); color: var(--cream); display: grid; place-items: center; }
 .v-stage { width: 300px; perspective: 1200px; }
@@ -860,10 +860,13 @@ html:is([data-season="holiday"], [data-season="winter"]) .rh .snow { display: bl
 .strip.open .go { position: absolute; right: 18px; top: 50%; translate: 0 -50%; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(244,239,228,.5); font: 600 15px/1 var(--body); }
 .strip.open .chev { display: none; }
 @media (max-width: 559px) { .strip.open .strip-h { flex-direction: column; padding: 14px 12px; gap: 10px; } .strip.open .go { position: static; translate: none; } }   /* narrow: the title, then Close under it, all centred */
-.strip-b { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.3,.7,.3,1); }
+.strip-b { display: grid; grid-template-rows: 0fr; }
 .strip.open .strip-b { grid-template-rows: 1fr; }
+.strip.open .strip-in { animation: stripin .3s ease both; }
+@keyframes stripin { from { opacity: 0; transform: translateY(8px); } }
+.strips.measure .strip { transition: none !important; }
 .strip-in { min-height: 0; overflow: clip; container: strip / inline-size; }
-@media (prefers-reduced-motion: reduce) { .strips, .strip, .strip-b, .cover { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .strips, .strip, .strip-b, .cover { transition: none; } .strip.open .strip-in { animation: none; } }
 .strip .quick { padding: 0 16px 16px; }
 .strip .quick .qk { box-shadow: none; background: transparent; padding: 4px 4px 0; }
 .strip .qside h4 { display: none; }   /* the strip already says Half and half */
@@ -966,6 +969,10 @@ html:is([data-season="holiday"], [data-season="winter"]) .rh .snow { display: bl
 .bgo .v-add { margin: 0; }
 .bnote { margin: 0; font: 600 14px/1.35 var(--body); color: #B9B1A6; text-align: center; }
 @media (max-width: 400px) { .byo-steps { padding: 18px 16px; } .brow { gap: 8px; } .bopt { padding: 10px 3px; font-size: 14px; } .bhead h4, .bname label { font-size: 18px; } }
+.veil { position: fixed; inset: 0; z-index: 95; pointer-events: none; background: #1A1512; animation: veilin .14s ease-out; transition: opacity .24s ease-out; }
+.veil.lift { opacity: 0; }
+@keyframes veilin { from { opacity: 0; } }
+html.lite .strips, html.lite .strip { transition: none !important; }   /* weak graphics: the strip opens at once and only its contents fade in */
 .sweep { position: fixed; z-index: 90; pointer-events: none; color: var(--cream); text-align: center; }   /* what the store screen inherits from the hall */
 .unit.back .lb, .unit.back .led, .unit.back .plate, .unit.back .rim, .unit.back .ls { visibility: hidden; }   /* the back of the wall: the same veneer panels, no lightboxes */
 .unit.back .panel, .unit.back .base { box-shadow: inset 2px 0 0 rgba(255,222,186,.1), inset -2px 0 0 rgba(255,222,186,.1); }   /* from outside the ring the joints are outside corners: they catch a sliver of light instead of gathering shadow */
@@ -1293,6 +1300,27 @@ const $ = s => document.querySelector(s);
 const money = n => "$" + n.toFixed(2);
 const P = no => PIZZAS.find(p => p[0] === no);
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Weak graphics. A computer that draws pages without its graphics card (Windows' basic display driver, a remote desktop, a browser with hardware
+   acceleration turned off) can't turn the 3D wall full screen smoothly: every frame of it is drawn by the processor. Those computers get the page
+   change under a short dark veil instead of the turning wall, and strips that open without sliding. Found two ways: the browser's own report of
+   how it draws, and the wall itself running under about 36 frames a second once the page has settled. ?fx=full or ?fx=lite forces either;
+   automated test browsers (which also draw without a graphics card) keep the full show unless told otherwise. */
+const FX = (() => { try { return new URLSearchParams(location.search).get("fx"); } catch (e) { return null; } })();
+let LITE = FX === "lite";
+const lite = () => LITE;
+const judge = () => !FX && !navigator.webdriver;
+function setLite() { if (LITE || FX === "full") return; LITE = true; document.documentElement.classList.add("lite"); }
+if (LITE) document.documentElement.classList.add("lite");
+function checkGPU() {
+  if (!judge()) return;
+  try {
+    const gl = document.createElement("canvas").getContext("webgl", { failIfMajorPerformanceCaveat: true });
+    if (!gl) return setLite();   // no hardware drawing on offer
+    const e = gl.getExtension("WEBGL_debug_renderer_info"), r = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : "";
+    const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
+    if (/swiftshader|llvmpipe|softpipe|basic render|software|\bwarp\b/i.test(r)) setLite();
+  } catch (e) {}
+}
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 const laHour = () => { const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()); return +p.find(x => x.type === "hour").value + +p.find(x => x.type === "minute").value / 60; };
 const clock = h => (((h + 11) % 12) + 1) + (h >= 12 ? " pm" : " am");
@@ -1469,7 +1497,31 @@ window.__lifeIn = d => { Object.keys(d).forEach(k => { if (LIFE[k]) LIFE[k].src 
 const SEQ = (() => { const order = ["wall", "pillar", "front", "wall", "pillar", "front", "pillar"], out = []; let j = 0;
   RING.forEach((n, i) => { out.push(n); if (i % 3 === 2) out.push("life:" + order[j++ % order.length]); }); return out; })();
 // each pizza as a data: URL, not a blob: URL; some viewers (the file preview among them) block blob: images, which left the posters and cards empty
-const pieURL = (() => { const cache = {}; return no => cache[no] || (cache[no] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(pie(no === "cheese" ? CHEESE_SPEC : no).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))); })();
+// Each pizza is drawn as ~700 shapes. Shown as a drawing, the browser redraws every shape whenever the pizza turns, tilts or changes size
+// (the wall, the transition, the cards). So in idle time each is drawn once into a picture (sized for the screen, encoded off the main thread) and the
+// picture is used from then on; the drawing shows only until its picture is ready.
+const svgURL = m => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(m.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
+const PIE_SVG = {}, PIE_BMP = {};
+const pieSVG = no => PIE_SVG[no] || (PIE_SVG[no] = svgURL(pie(no === "cheese" ? CHEESE_SPEC : no)));
+const pieURL = no => PIE_BMP[no] || pieSVG(no);
+// the picture's size: enough pixels for the biggest the pizza shows on this screen (a poster on the wall, the card in the pop-up), no more
+const BAKE = () => Math.min(1024, Math.max(512, Math.ceil((innerWidth < 720 ? 200 : 440) * (window.ZOOM || 1) * (devicePixelRatio || 1) / 64) * 64));
+function bake(no) {
+  return new Promise(done => {
+    if (PIE_BMP[no]) return done();
+    const svg = pieSVG(no), im = new Image();
+    im.onerror = () => done();
+    im.onload = () => {
+      try {
+        const n = BAKE(), c = document.createElement("canvas"); c.width = c.height = n; c.getContext("2d").drawImage(im, 0, 0, n, n);
+        c.toBlob(b => { if (!b) return done(); const fr = new FileReader();
+          fr.onload = () => { PIE_BMP[no] = fr.result; document.querySelectorAll("img").forEach(i => { if (i.src === svg) i.src = fr.result; }); done(); };
+          fr.onerror = () => done(); fr.readAsDataURL(b); }, "image/webp", .9);
+      } catch (e) { done(); }   // a browser that won't read the drawing back keeps the drawing
+    };
+    im.src = svg;
+  });
+}
 function drawHome() {
   const kb = k => { const s = STORES[k]; return `<button class="kbtn" type="button" data-store="${k}" aria-label="${label(k)}"><b>${s.name}</b><span>${statusHTML(k)}</span></button>`; };
   const loc = k => { const s = STORES[k]; return `<div class="loc ${k}"><b>${s.name}</b><a href="${s.maps}" target="_blank" rel="noopener">${s.addr}</a><a href="tel:${s.tel}">${s.phone}</a></div>`; };
@@ -1487,8 +1539,8 @@ function drawHome() {
     <address class="locs">${loc("almaden")}${loc("cupertino")}</address>`;
   $("#home").querySelectorAll("[data-store]").forEach(b => { b.addEventListener("click", () => sweepTo(b.dataset.store)); ["pointerenter", "pointerdown", "focus"].forEach(ev => b.addEventListener(ev, () => prebuild(b.dataset.store), { passive: true })); });
   const idle = window.requestIdleCallback || (f => setTimeout(f, 200)), todo = [...new Set([...RING, 99])];
-  const warm = () => { const no = todo.shift(); if (no === undefined) return prebuild(ls("legends-store") || "almaden"); pieURL(no); idle(warm, { timeout: 1500 }); };   // one pizza per idle moment, then the store page
-  idle(warm, { timeout: 1500 });
+  const warm = () => { const no = todo.shift(); if (no === undefined) return prebuild(ls("legends-store") || "almaden"); bake(no).then(() => idle(warm, { timeout: 1500 })); };   // one pizza per idle moment becomes a picture, then the store page
+  idle(warm, { timeout: 1500 }); idle(checkGPU, { timeout: 1000 });
   startWall();
   const slab = $("#kbody"), stage = $("#home .stage");
   stage.addEventListener("pointermove", e => {
@@ -1527,7 +1579,8 @@ function placeSweep(slots, rot, g, P, st, vw) {
 const smooth = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 function sweepTo(k, manual) {
   const ring = $("#ring"), stage = $("#home .stage");
-  if (still() || !ring || !WALL.g || document.querySelector(".sweep")) { go(k); return; }
+  if (still() || !ring || !WALL.g || document.querySelector(".sweep, .veil")) { go(k); return; }
+  if (lite() && !manual) return veil(k);
   prebuild(k, true);
   const Z = window.ZOOM || 1, r = stage.getBoundingClientRect(), vw = innerWidth / Z;
   const box = document.createElement("div"); box.className = "sweep"; box.setAttribute("aria-hidden", "true");
@@ -1571,6 +1624,15 @@ function sweepTo(k, manual) {
   (function frame(now) { const t = Math.min(1, (now - t0) / T), dt = last ? Math.min(now - last, 50) / 1000 : 0; last = now; if (!draw(t, dt) && t < 1) requestAnimationFrame(frame); })(t0);
 }
 window.__sweepTo = sweepTo;
+// the weak-graphics change of page: the hall dims to the room's dark, the store page is put up behind the veil (its first drawing, the slow
+// part, happens while nothing shows), then the veil lifts. One flat layer fading is all the screen redraws
+function veil(k) {
+  prebuild(k, true); WALL.run = false; cancelAnimationFrame(WALL.raf);
+  const v = document.createElement("div"); v.className = "veil"; v.setAttribute("aria-hidden", "true"); document.body.appendChild(v);
+  let gone = false; const lift = () => { if (gone) return; gone = true; go(k);
+    requestAnimationFrame(() => requestAnimationFrame(() => { v.classList.add("lift"); setTimeout(() => v.remove(), 400); })); };
+  v.addEventListener("animationend", lift, { once: true }); setTimeout(lift, 300);
+}
 
 /* The wall of posters: bays sit on a concave curve facing you and drift slowly from right to left.
    Only bays on the visible part of the curve are drawn (bays behind the viewer used to cut holes in the wall),
@@ -1649,7 +1711,8 @@ function dress(el, no) {
   el.querySelector(".plate").textContent = "No. " + no;
 }
 function tickWall(t) {
-  if (WALL.last) WALL.off += Math.min(t - WALL.last, 100) / 1000 * SPEED;
+  if (WALL.last) { WALL.off += Math.min(t - WALL.last, 100) / 1000 * SPEED;
+    if (!LITE && WALL.fr && WALL.fr.length < 90 && judge()) { WALL.fr.push(t - WALL.last); if (WALL.fr.length === 90 && [...WALL.fr].sort((a, b) => a - b)[45] > 28) setLite(); } }
   WALL.last = t; placeWall();
   WALL.raf = WALL.run ? requestAnimationFrame(tickWall) : 0;
 }
@@ -2130,7 +2193,7 @@ const B = { sz: -1, c: -1, s: -1, t: [], n: "", q: 1 };   // what's been picked 
 const byoSpec = () => [0, "", "", 0, 0, 0, B.t, B.s < 0 ? "red" : BYO_SAUCE[B.s][0], B.c === 1, ["parm"]];
 const byoName = () => B.n.trim() || "Build your own";
 function byoCard() {
-  return `<span class="card one" style="--tf:${teamSize("Create your own")}"><span class="c-art" id="byoArt">${pie(byoSpec())}</span>
+  return `<span class="card one" style="--tf:${teamSize("Create your own")}"><span class="c-art" id="byoArt"><img src="${byoArtURL()}" alt="" width="412" height="412"></span>
     <img class="c-logo" src="${LOGO}" alt="" width="631" height="382"><span class="c-no" aria-hidden="true">1/1</span><span class="c-team" aria-hidden="true">Create your own</span>
     <span class="c-bar"><span class="c-name" id="byoName">${esc(byoName())}</span><span class="c-from"><b id="byoFrom">From ${money(BYO_BASE[Math.max(0, B.sz)])}</b><span>One of one</span></span></span><span class="foil" aria-hidden="true"><i></i></span></span>`;
 }
@@ -2141,7 +2204,15 @@ const stripHTML = (k, title, sub, card, body) => `<section class="strip${STRIP =
       <button class="strip-h" type="button" aria-expanded="${STRIP === k}" aria-controls="st-${k}-b"><span class="stt"><b>${title}</b><small>${sub}</small></span><span class="cover" aria-hidden="true">${card}</span><span class="go">${STRIP === k ? "Close" : "Start here"}</span><i class="chev" aria-hidden="true"></i></button>
       <div class="strip-b" id="st-${k}-b"${STRIP === k ? "" : " inert"}><div class="strip-in">${body}</div></div></section>`;
 function setStrip(k) {
-  STRIP = k; const box = $(".strips"); if (k) box.dataset.open = k; else delete box.dataset.open;
+  const box = $(".strips"), strips = [...box.querySelectorAll(".strip")], prev = STRIP, open = k && $("#st-" + k), was = prev && prev !== k && $("#st-" + prev);
+  const apply = kk => { if (kk) box.dataset.open = kk; else delete box.dataset.open; strips.forEach(st => st.classList.toggle("open", st.id === "st-" + kk)); };
+  STRIP = k;
+  // the opening strip's final width, measured with the animation off, then the animation runs from where it was
+  let w = 0; if (open && !still() && !lite()) { box.classList.add("measure"); apply(k); w = open.getBoundingClientRect().width; apply(prev); box.offsetWidth; box.classList.remove("measure"); box.offsetWidth; }
+  const hold = (st, px) => { const inn = st.querySelector(".strip-in"); inn.style.width = px ? px + "px" : "";
+    if (px) st.addEventListener("transitionend", function end(e) { if (e.target !== st) return; st.removeEventListener("transitionend", end); inn.style.width = ""; }); };
+  if (w) hold(open, w); if (was && !still() && !lite()) hold(was, was.getBoundingClientRect().width);
+  apply(k);
   document.querySelectorAll(".strip").forEach(st => { const on = st.id === "st-" + k; st.classList.toggle("open", on); st.querySelector(".strip-h").setAttribute("aria-expanded", String(on)); st.querySelector(".strip-b").inert = !on; st.querySelector(".go").textContent = on ? "Close" : "Start here"; });
   watchShine();
 }
@@ -2211,8 +2282,13 @@ function byoSteps() {
   document.querySelectorAll(".byo-steps .bopt").forEach(b => b.setAttribute("aria-pressed", String(B[b.dataset.k] === +b.dataset.v)));
   $("#byoCount").textContent = B.t.length ? `${B.t.length} picked: ${B.t.map(topName).join(", ")}` : "None yet: a cheese pizza. Tap to circle as many as you like.";
 }
+// the pizza is redrawn only when its toppings, sauce or crust change (a new size used to redraw it too). The new one is prepared off screen and
+// swapped in when ready, so the tapped button answers at once and the pizza follows a moment later
+let BYO_KEY = "";
+function byoArtURL() { BYO_KEY = JSON.stringify(byoSpec()); return svgURL(pie(byoSpec())); }
 function byoDraw() {
-  $("#byoArt").firstElementChild.outerHTML = pie(byoSpec());
+  if (JSON.stringify(byoSpec()) !== BYO_KEY) { const url = byoArtURL(), key = BYO_KEY, im = new Image(); im.src = url;
+    (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { if (key === BYO_KEY && $("#byoArt img")) $("#byoArt img").src = url; }); }
   $("#byoName").textContent = $("#byoBackName").textContent = byoName(); $("#byoFrom").textContent = `${B.sz >= 0 ? "" : "From "}${money(BYO_BASE[Math.max(0, B.sz)])}`;
   const add = $("#byoAdd");
   add.textContent = B.sz < 0 ? "Pick a size first" : `Order a ${SIZES[B.sz].toLowerCase()} on Toast, ${money(BYO_BASE[B.sz])}${B.t.length ? " plus toppings" : ""}`;
@@ -2251,10 +2327,15 @@ const lineWhat = l => l.no || l.k === "ch" ? `${SIZES[l.sz]}, ${money(linePrice(
 const spinNum = () => {};   // the pack replaced the number spinner
 let BUILT = "";   // the store page already built (hidden) ahead of the spin
 const layoutKey = () => JSON.stringify(WINGS.map(([, list]) => colsFor(list.length))) + (innerWidth / (window.ZOOM || 1) < 860);
+function decodeMenu() {   // the store page's images, a few per idle moment, so the reveal paints without parsing anything
+  const imgs = [...$("#menu").querySelectorAll("img")].filter(im => !im.complete || !im._dec), idle = window.requestIdleCallback || (f => setTimeout(f, 50));
+  const step = d => { const t = performance.now(); while (imgs.length && performance.now() - t < 6) { const im = imgs.shift(); im._dec = 1; im.decode().catch(() => {}); } if (imgs.length) idle(step, { timeout: 800 }); };
+  idle(step, { timeout: 800 });
+}
 function prebuild(k, now) {   // staged: styled and laid out while hidden, so the swap is only a reveal; in idle time the build and the layout are two separate steps
   if (!STORES[k] || !$("#menu").hidden || (BUILT === k && LAYOUT === layoutKey())) return;
   drawMenu(k, true); BUILT = k;
-  const stage = () => { if (BUILT === k && $("#menu").hidden) $("#menu").classList.add("staged"); };
+  const stage = () => { if (BUILT === k && $("#menu").hidden) { $("#menu").classList.add("staged"); decodeMenu(); WALL.fr = WALL.fr || []; } };
   if (now) stage(); else (window.requestIdleCallback || (f => setTimeout(f, 300)))(stage, { timeout: 2000 });
 }
 // tap the hours for the week; tap again, tap elsewhere, Escape or scroll away to close. Kept inside the screen on narrow phones
