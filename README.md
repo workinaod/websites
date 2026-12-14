@@ -1,0 +1,5 @@
+# Website concepts
+
+Concept websites for local businesses, published with GitHub Pages so they can be opened without a login.
+
+- [Legends Pizza Co.](https://workinaod.github.io/websites/legends/) (Almaden, San Jose and Cupertino): a website concept, not the shop's official site. Every page carries a concept banner and a noindex tag.
