@@ -909,10 +909,6 @@ html:is([data-season="holiday"], [data-season="winter"]) .rh .snow { display: bl
 .bgo .v-add { margin: 0; }
 .bnote { margin: 0; font: 600 14px/1.35 var(--body); color: #B9B1A6; text-align: center; }
 @media (max-width: 400px) { .byo-steps { padding: 18px 16px; } .brow { gap: 8px; } .bopt { padding: 10px 3px; font-size: 14px; } .bhead h4, .bname label { font-size: 18px; } }
-.veil { position: fixed; inset: 0; z-index: 95; pointer-events: none; background: #1A1512; animation: veilin .14s ease-out; transition: opacity .24s ease-out; }
-.veil.lift { opacity: 0; }
-@keyframes veilin { from { opacity: 0; } }
-html.lite .strips, html.lite .strip { transition: none !important; }   /* weak graphics: the strip opens at once and only its contents fade in */
 .sweep { position: fixed; z-index: 90; pointer-events: none; color: var(--cream); text-align: center; }   /* what the store screen inherits from the hall */
 .unit.back .lb, .unit.back .led, .unit.back .plate, .unit.back .rim, .unit.back .ls { visibility: hidden; }   /* the back of the wall: the same veneer panels, no lightboxes */
 .unit.back .panel, .unit.back .base { box-shadow: inset 2px 0 0 rgba(255,222,186,.1), inset -2px 0 0 rgba(255,222,186,.1); }   /* from outside the ring the joints are outside corners: they catch a sliver of light instead of gathering shadow */
@@ -1240,27 +1236,6 @@ const $ = s => document.querySelector(s);
 const money = n => "$" + n.toFixed(2);
 const P = no => PIZZAS.find(p => p[0] === no);
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* Weak graphics. A computer that draws pages without its graphics card (Windows' basic display driver, a remote desktop, a browser with hardware
-   acceleration turned off) can't turn the 3D wall full screen smoothly: every frame of it is drawn by the processor. Those computers get the page
-   change under a short dark veil instead of the turning wall, and strips that open without sliding. Found two ways: the browser's own report of
-   how it draws, and the wall itself running under about 36 frames a second once the page has settled. ?fx=full or ?fx=lite forces either;
-   automated test browsers (which also draw without a graphics card) keep the full show unless told otherwise. */
-const FX = (() => { try { return new URLSearchParams(location.search).get("fx"); } catch (e) { return null; } })();
-let LITE = FX === "lite";
-const lite = () => LITE;
-const judge = () => !FX && !navigator.webdriver;
-function setLite() { if (LITE || FX === "full") return; LITE = true; document.documentElement.classList.add("lite"); }
-if (LITE) document.documentElement.classList.add("lite");
-function checkGPU() {
-  if (!judge()) return;
-  try {
-    const gl = document.createElement("canvas").getContext("webgl", { failIfMajorPerformanceCaveat: true });
-    if (!gl) return setLite();   // no hardware drawing on offer
-    const e = gl.getExtension("WEBGL_debug_renderer_info"), r = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : "";
-    const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
-    if (/swiftshader|llvmpipe|softpipe|basic render|software|\bwarp\b/i.test(r)) setLite();
-  } catch (e) {}
-}
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 const laHour = () => { const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()); return +p.find(x => x.type === "hour").value + +p.find(x => x.type === "minute").value / 60; };
 const clock = h => (((h + 11) % 12) + 1) + (h >= 12 ? " pm" : " am");
@@ -1480,7 +1455,7 @@ function drawHome() {
   $("#home").querySelectorAll("[data-store]").forEach(b => { b.addEventListener("click", () => sweepTo(b.dataset.store)); ["pointerenter", "pointerdown", "focus"].forEach(ev => b.addEventListener(ev, () => prebuild(b.dataset.store), { passive: true })); });
   const idle = window.requestIdleCallback || (f => setTimeout(f, 200)), todo = [...new Set([...RING, 99])];
   const warm = () => { const no = todo.shift(); if (no === undefined) return prebuild(ls("legends-store") || "almaden"); bake(no).then(() => idle(warm, { timeout: 1500 })); };   // one pizza per idle moment becomes a picture, then the store page
-  idle(warm, { timeout: 1500 }); idle(checkGPU, { timeout: 1000 });
+  idle(warm, { timeout: 1500 });
   startWall();
   const slab = $("#kbody"), stage = $("#home .stage");
   stage.addEventListener("pointermove", e => {
@@ -1519,8 +1494,7 @@ function placeSweep(slots, rot, g, P, st, vw) {
 const smooth = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 function sweepTo(k, manual) {
   const ring = $("#ring"), stage = $("#home .stage");
-  if (still() || !ring || !WALL.g || document.querySelector(".sweep, .veil")) { go(k); return; }
-  if (lite() && !manual) return veil(k);
+  if (still() || !ring || !WALL.g || document.querySelector(".sweep")) { go(k); return; }
   prebuild(k, true);
   const Z = window.ZOOM || 1, r = stage.getBoundingClientRect(), vw = innerWidth / Z;
   const box = document.createElement("div"); box.className = "sweep"; box.setAttribute("aria-hidden", "true");
@@ -1564,15 +1538,6 @@ function sweepTo(k, manual) {
   (function frame(now) { const t = Math.min(1, (now - t0) / T), dt = last ? Math.min(now - last, 50) / 1000 : 0; last = now; if (!draw(t, dt) && t < 1) requestAnimationFrame(frame); })(t0);
 }
 window.__sweepTo = sweepTo;
-// the weak-graphics change of page: the hall dims to the room's dark, the store page is put up behind the veil (its first drawing, the slow
-// part, happens while nothing shows), then the veil lifts. One flat layer fading is all the screen redraws
-function veil(k) {
-  prebuild(k, true); WALL.run = false; cancelAnimationFrame(WALL.raf);
-  const v = document.createElement("div"); v.className = "veil"; v.setAttribute("aria-hidden", "true"); document.body.appendChild(v);
-  let gone = false; const lift = () => { if (gone) return; gone = true; go(k);
-    requestAnimationFrame(() => requestAnimationFrame(() => { v.classList.add("lift"); setTimeout(() => v.remove(), 400); })); };
-  v.addEventListener("animationend", lift, { once: true }); setTimeout(lift, 300);
-}
 
 /* The wall of posters: bays sit on a concave curve facing you and drift slowly from right to left.
    Only bays on the visible part of the curve are drawn (bays behind the viewer used to cut holes in the wall),
@@ -1651,8 +1616,7 @@ function dress(el, no) {
   el.querySelector(".plate").textContent = "No. " + no;
 }
 function tickWall(t) {
-  if (WALL.last) { WALL.off += Math.min(t - WALL.last, 100) / 1000 * SPEED;
-    if (!LITE && WALL.fr && WALL.fr.length < 90 && judge()) { WALL.fr.push(t - WALL.last); if (WALL.fr.length === 90 && [...WALL.fr].sort((a, b) => a - b)[45] > 28) setLite(); } }
+  if (WALL.last) WALL.off += Math.min(t - WALL.last, 100) / 1000 * SPEED;
   WALL.last = t; placeWall();
   WALL.raf = WALL.run ? requestAnimationFrame(tickWall) : 0;
 }
@@ -2148,10 +2112,10 @@ function setStrip(k) {
   const apply = kk => { if (kk) box.dataset.open = kk; else delete box.dataset.open; strips.forEach(st => st.classList.toggle("open", st.id === "st-" + kk)); };
   STRIP = k;
   // the opening strip's final width, measured with the animation off, then the animation runs from where it was
-  let w = 0; if (open && !still() && !lite()) { box.classList.add("measure"); apply(k); w = open.getBoundingClientRect().width; apply(prev); box.offsetWidth; box.classList.remove("measure"); box.offsetWidth; }
+  let w = 0; if (open && !still()) { box.classList.add("measure"); apply(k); w = open.getBoundingClientRect().width; apply(prev); box.offsetWidth; box.classList.remove("measure"); box.offsetWidth; }
   const hold = (st, px) => { const inn = st.querySelector(".strip-in"); inn.style.width = px ? px + "px" : "";
     if (px) st.addEventListener("transitionend", function end(e) { if (e.target !== st) return; st.removeEventListener("transitionend", end); inn.style.width = ""; }); };
-  if (w) hold(open, w); if (was && !still() && !lite()) hold(was, was.getBoundingClientRect().width);
+  if (w) hold(open, w); if (was && !still()) hold(was, was.getBoundingClientRect().width);
   apply(k);
   document.querySelectorAll(".strip").forEach(st => { const on = st.id === "st-" + k; st.classList.toggle("open", on); st.querySelector(".strip-h").setAttribute("aria-expanded", String(on)); st.querySelector(".strip-b").inert = !on; st.querySelector(".go").textContent = on ? "Close" : "Start here"; });
   watchShine();
@@ -2275,7 +2239,7 @@ function decodeMenu() {   // the store page's images, a few per idle moment, so 
 function prebuild(k, now) {   // staged: styled and laid out while hidden, so the swap is only a reveal; in idle time the build and the layout are two separate steps
   if (!STORES[k] || !$("#menu").hidden || (BUILT === k && LAYOUT === layoutKey())) return;
   drawMenu(k, true); BUILT = k;
-  const stage = () => { if (BUILT === k && $("#menu").hidden) { $("#menu").classList.add("staged"); decodeMenu(); WALL.fr = WALL.fr || []; } };
+  const stage = () => { if (BUILT === k && $("#menu").hidden) { $("#menu").classList.add("staged"); decodeMenu(); } };
   if (now) stage(); else (window.requestIdleCallback || (f => setTimeout(f, 300)))(stage, { timeout: 2000 });
 }
 // tap the hours for the week; tap again, tap elsewhere, Escape or scroll away to close. Kept inside the screen on narrow phones
