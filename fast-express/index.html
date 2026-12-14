@@ -141,16 +141,17 @@ html[data-season="thanksgiving"] { --k1: #FFE3A8; --k2: #3E1906; --c1: #7A3412; 
   --th: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='40'><polygon points='20.0,8.0 22.6,15.9 30.1,13.9 25.3,19.9 28.8,23.4 23.1,24.1 20.0,23.9 16.9,24.1 11.2,23.4 14.7,19.9 9.9,13.9 17.4,15.9' fill='%23F2A93B' stroke='%23F2A93B' stroke-width='1.2' stroke-linejoin='round'/><path d='M20.0,21.0 l0.0,7.2' stroke='%23F2A93B' stroke-width='1.6'/><g transform='translate(30 -30)'><polygon points='22.4,43.4 22.3,47.9 26.4,48.3 22.9,50.4 24.0,52.8 21.0,52.2 19.5,51.4 17.8,51.0 15.1,49.6 17.5,48.4 16.2,44.6 19.6,46.9' fill='%23FFD98A' stroke='%23FFD98A' stroke-width='1.2' stroke-linejoin='round'/><path d='M20.0,50.0 l-0.6,3.6' stroke='%23FFD98A' stroke-width='1.6'/></g></svg>"); }
 /* on big screens the flyer stops growing and hangs centered on the shop's brick wall, which runs out to both sides */
 .sheet { position: relative; overflow: hidden; background: linear-gradient(rgba(48,14,6,.34), rgba(48,14,6,.34)), var(--brick); }
-.sheen { position: fixed; left: 0; top: 0; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); z-index: 25; pointer-events: none; overflow: hidden; }   /* plain white light: the same as a screen blend, without the whole-screen redraw a blend costs every frame */
-/* the box is cut down to the part of the flyer on screen (by script); the light inside stays laid out against the whole screen */
-.sheen::before { content: ""; position: absolute; top: calc(var(--oy, 0px) - 30 * var(--vh)); height: calc(160 * var(--vh)); left: calc(var(--ox, 0px) - 60 * var(--vw)); width: calc(220 * var(--vw));
+/* the gloss lies over the sheet only: a wrapper that scrolls with the flyer clips it (clip-path inset(0) also clips the fixed light inside), so nothing
+   has to be measured or redrawn while you scroll; the light itself stays put on the screen, as before */
+.glossbox { position: absolute; inset: calc(-1 * var(--edge)); z-index: 9; pointer-events: none; clip-path: inset(0); }
+.sheen { position: fixed; left: 0; top: 0; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); pointer-events: none; overflow: hidden; }   /* plain white light: the same as a screen blend, without the whole-screen redraw a blend costs every frame */
+.sheen .glare { position: absolute; top: -30%; bottom: -30%; left: -60%; width: 220%;
   background: linear-gradient(104deg, transparent 38%, rgba(255,255,255,.022) 43%, rgba(255,255,255,.073) 47.6%, rgba(255,255,255,.154) 49%, rgba(255,255,255,.154) 50%, rgba(255,255,255,.073) 51.2%, rgba(255,255,255,.028) 53%, rgba(255,255,255,.061) 54.6%, rgba(255,255,255,.028) 56.2%, transparent 61%);
-  transform: translateX(var(--sheen, 0%)); }
-.sheen::after { content: ""; position: absolute; left: var(--ox, 0px); top: var(--oy, 0px); width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); background: radial-gradient(60% 40% at 18% 6%, rgba(255,255,255,.096), transparent 70%), linear-gradient(118deg, transparent 52%, rgba(255,255,255,.042) 64%, rgba(255,255,255,.066) 68%, rgba(255,255,255,.042) 72%, transparent 84%); }
-.shade { position: fixed; inset: 0; z-index: 24; pointer-events: none;
-  background: radial-gradient(130% 90% at 30% 20%, transparent 50%, rgba(120,78,28,.09)), linear-gradient(104deg, transparent 30%, rgba(120,78,28,.04) 70%); }
-.grain { position: fixed; inset: 0; z-index: 24; pointer-events: none; opacity: .05;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  translate: -19% 0; transform: translateX(var(--px, 0%)); will-change: transform; }   /* the band slides on its own layer: tied to the scroll (translate) and nudged by the pointer (transform) */
+.sheen::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 40% at 18% 6%, rgba(255,255,255,.096), transparent 70%), linear-gradient(118deg, transparent 52%, rgba(255,255,255,.042) 64%, rgba(255,255,255,.066) 68%, rgba(255,255,255,.042) 72%, transparent 84%); }
+.shade { position: fixed; inset: 0; z-index: 24; pointer-events: none;   /* the warm shade and the fine grain under it, one layer (they were two full-screen layers) */
+  background: radial-gradient(130% 90% at 30% 20%, transparent 50%, rgba(120,78,28,.09)), linear-gradient(104deg, transparent 30%, rgba(120,78,28,.04) 70%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.05'/></svg>"); }
 
 /* ===== Storefront: striped awning, brick, lit letters, then the shop window with its neon ===== */
 :root { --sw: 26px; --aw-r: #C8102E; --aw-w: #F8F3E8; }
@@ -301,6 +302,8 @@ html[data-season="thanksgiving"] { --k1: #FFE3A8; --k2: #3E1906; --c1: #7A3412; 
 .vhs { position: relative; z-index: 0; box-sizing: content-box; width: calc(100% + 2 * var(--pad) - 12px); aspect-ratio: 4 / 3; padding-top: 34px; margin: -28px 0 0; flex: none;
   -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><filter id='w' x='-30%25' y='-30%25' width='160%25' height='160%25'><feTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='3' seed='6'/><feDisplacementMap in='SourceGraphic' scale='30' xChannelSelector='R' yChannelSelector='G'/><feGaussianBlur stdDeviation='11'/></filter><rect x='30' y='26' width='340' height='248' rx='18' fill='%23fff' filter='url(%23w)'/></svg>") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><filter id='w' x='-30%25' y='-30%25' width='160%25' height='160%25'><feTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='3' seed='6'/><feDisplacementMap in='SourceGraphic' scale='30' xChannelSelector='R' yChannelSelector='G'/><feGaussianBlur stdDeviation='11'/></filter><rect x='30' y='26' width='340' height='248' rx='18' fill='%23fff' filter='url(%23w)'/></svg>") 0 0 / 100% 100% no-repeat; }
 .plate .vhs canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; filter: contrast(1.1) saturate(1.3) sepia(.12) brightness(1.04); }
+.plate .vhs canvas.baked { filter: none; }   /* the tape drew its colour into the picture itself */
+.vhs.baked { -webkit-mask: none; mask: none; } .vhs.baked::after { display: none; }   /* edges and scan lines drawn into the tape itself (script) */
 .vhs video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .vhs::after { content: ""; position: absolute; inset: 0; pointer-events: none;   /* scan lines */
   background: repeating-linear-gradient(to bottom, rgba(0,0,0,.2) 0 calc(1px / var(--z, 1)), transparent calc(1px / var(--z, 1)) calc(3px / var(--z, 1))); }
@@ -367,7 +370,7 @@ html[data-season="thanksgiving"] { --k1: #FFE3A8; --k2: #3E1906; --c1: #7A3412; 
 /* the wall box: still while the sign swings under it (counter-rotates about its own centre, which is the pivot) */
 .hang .mount { position: absolute; z-index: 2; left: 50%; top: calc(-1 * var(--L)); width: 15px; height: 19px; margin: -9.5px 0 0 -7.5px; border-radius: 3px; pointer-events: none;
   background: radial-gradient(circle at 50% 24%, #D9DDE1 0 1.3px, #50565D 1.9px, transparent 2.4px), radial-gradient(circle at 50% 76%, #D9DDE1 0 1.3px, #50565D 1.9px, transparent 2.4px), linear-gradient(180deg, #5B6169, #30343A);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.4), 1px 3px 4px rgba(0,0,0,.6); transform: rotate(calc(-1 * var(--a))); }
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.4), 1px 3px 4px rgba(0,0,0,.6); transform: rotate(calc(-1 * var(--a))); will-change: transform; }   /* turns back against the swing (script sets rotate) */
 @media (min-width: 100000px) { .hang { --sp: 18px; --drop: 30px; left: 6px; } }
 .hero { min-width: 0; } .plate { position: relative; width: 100%; min-width: 0; display: flex; justify-content: center; margin-top: 2px; }
 .bang { position: absolute; z-index: 3; right: -8px; bottom: 22%; width: clamp(150px, calc(41 * var(--vw)), 206px); aspect-ratio: 4 / 3; margin: 0; display: grid; place-items: center; transform: rotate(9deg); filter: drop-shadow(0 6px 6px rgba(60,10,0,.4)); }
@@ -865,8 +868,7 @@ html[data-season="thanksgiving"] { --k1: #FFE3A8; --k2: #3E1906; --c1: #7A3412; 
 <div class="concept-band" role="note">Website concept for Fast Express Pizza &amp; Pasta. Not the shop's official site; prices may be out of date.</div>
 
 <div class="edge l" aria-hidden="true"></div><div class="edge r" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
-<div class="sheen" id="sheen" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
 
 <div class="sheet">
   <h1 class="sr">Fast Express Pizza &amp; Pasta, 2688 Cropley Ave, San Jose. Pizza, pasta and Italian sandwiches for pick-up or delivery.</h1>
@@ -877,6 +879,7 @@ html[data-season="thanksgiving"] { --k1: #FFE3A8; --k2: #3E1906; --c1: #7A3412; 
   <div class="lamps" aria-hidden="true"><span class="lamp l1"><svg class="beam" viewBox="0 0 60 70" aria-hidden="true"><defs><linearGradient id="lbg1" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="330"><stop offset="0" stop-color="#FFE6B0" stop-opacity=".8"/><stop offset=".15" stop-color="#FFDDA0" stop-opacity=".46"/><stop offset=".38" stop-color="#FFD796" stop-opacity=".2"/><stop offset=".65" stop-color="#FFCF88" stop-opacity=".06"/><stop offset="1" stop-color="#FFCB80" stop-opacity="0"/></linearGradient><filter id="lbb1" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="3.5 2"/></filter></defs><polygon points="17.5,60.5 42.5,60.5 112,330 -52,330" fill="url(#lbg1)" filter="url(#lbb1)"/></svg><svg viewBox="0 0 60 70" aria-hidden="true"><path d="M30 0 C 30 18, 46 16, 46 30 C 46 38, 38 40, 30 42" fill="none" stroke="#1F2124" stroke-width="3.4" stroke-linecap="round"/><path d="M30 0 C 30 18, 46 16, 46 30 C 46 38, 38 40, 30 42" fill="none" stroke="#5C6268" stroke-width="1" stroke-linecap="round" transform="translate(-.8 -.4)"/><path d="M14 58 C 16 46, 22 40, 30 40 C 38 40, 44 46, 46 58 Z" fill="#1E5A36"/><path d="M14 58 C 16 46, 22 40, 30 40" fill="none" stroke="#3C8A5A" stroke-width="2" stroke-linecap="round"/><rect x="12" y="56.5" width="36" height="3.4" rx="1.7" fill="#173F28"/><ellipse cx="30" cy="60.5" rx="13" ry="3.2" fill="#FFE9A8"/><ellipse cx="30" cy="60" rx="7" ry="1.8" fill="#FFFDF0"/></svg></span><span class="lamp l2"><svg class="beam" viewBox="0 0 60 70" aria-hidden="true"><defs><linearGradient id="lbg2" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="330"><stop offset="0" stop-color="#FFE6B0" stop-opacity=".8"/><stop offset=".15" stop-color="#FFDDA0" stop-opacity=".46"/><stop offset=".38" stop-color="#FFD796" stop-opacity=".2"/><stop offset=".65" stop-color="#FFCF88" stop-opacity=".06"/><stop offset="1" stop-color="#FFCB80" stop-opacity="0"/></linearGradient><filter id="lbb2" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="3.5 2"/></filter></defs><polygon points="17.5,60.5 42.5,60.5 112,330 -52,330" fill="url(#lbg2)" filter="url(#lbb2)"/></svg><svg viewBox="0 0 60 70" aria-hidden="true"><path d="M30 0 C 30 18, 46 16, 46 30 C 46 38, 38 40, 30 42" fill="none" stroke="#1F2124" stroke-width="3.4" stroke-linecap="round"/><path d="M30 0 C 30 18, 46 16, 46 30 C 46 38, 38 40, 30 42" fill="none" stroke="#5C6268" stroke-width="1" stroke-linecap="round" transform="translate(-.8 -.4)"/><path d="M14 58 C 16 46, 22 40, 30 40 C 38 40, 44 46, 46 58 Z" fill="#1E5A36"/><path d="M14 58 C 16 46, 22 40, 30 40" fill="none" stroke="#3C8A5A" stroke-width="2" stroke-linecap="round"/><rect x="12" y="56.5" width="36" height="3.4" rx="1.7" fill="#173F28"/><ellipse cx="30" cy="60.5" rx="13" ry="3.2" fill="#FFE9A8"/><ellipse cx="30" cy="60" rx="7" ry="1.8" fill="#FFFDF0"/></svg></span><span class="lamp l3"><svg class="beam" viewBox="0 0 60 70" aria-hidden="true"><defs><linearGradient id="lbg3" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="330"><stop offset="0" stop-color="#FFE6B0" stop-opacity=".8"/><stop offset=".15" stop-color="#FFDDA0" stop-opacity=".46"/><stop offset=".38" stop-color="#FFD796" stop-opacity=".2"/><stop offset=".65" stop-color="#FFCF88" stop-opacity=".06"/><stop offset="1" stop-color="#FFCB80" stop-opacity="0"/></linearGradient><filter id="lbb3" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="3.5 2"/></filter></defs><polygon points="17.5,60.5 42.5,60.5 112,330 -52,330" fill="url(#lbg3)" filter="url(#lbb3)"/></svg><svg viewBox="0 0 60 70" aria-hidden="true"><path d="M30 0 V 41" fill="none" stroke="#1F2124" stroke-width="3.4" stroke-linecap="round"/><path d="M30 0 V 41" fill="none" stroke="#5C6268" stroke-width="1" stroke-linecap="round" transform="translate(-.8 -.4)"/><path d="M14 58 C 16 46, 22 40, 30 40 C 38 40, 44 46, 46 58 Z" fill="#1E5A36"/><path d="M14 58 C 16 46, 22 40, 30 40" fill="none" stroke="#3C8A5A" stroke-width="2" stroke-linecap="round"/><rect x="12" y="56.5" width="36" height="3.4" rx="1.7" fill="#173F28"/><ellipse cx="30" cy="60.5" rx="13" ry="3.2" fill="#FFE9A8"/><ellipse cx="30" cy="60" rx="7" ry="1.8" fill="#FFFDF0"/></svg></span><span class="lamp l4"><svg class="beam" viewBox="0 0 60 70" aria-hidden="true"><defs><linearGradient id="lbg4" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="330"><stop offset="0" stop-color="#FFE6B0" stop-opacity=".8"/><stop offset=".15" stop-color="#FFDDA0" stop-opacity=".46"/><stop offset=".38" stop-color="#FFD796" stop-opacity=".2"/><stop offset=".65" stop-color="#FFCF88" stop-opacity=".06"/><stop offset="1" stop-color="#FFCB80" stop-opacity="0"/></linearGradient><filter id="lbb4" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="3.5 2"/></filter></defs><polygon points="17.5,60.5 42.5,60.5 112,330 -52,330" fill="url(#lbg4)" filter="url(#lbb4)"/></svg><svg viewBox="0 0 60 70" aria-hidden="true"><path d="M30 0 C 30 18, 46 16, 46 30 C 46 38, 38 40, 30 42" fill="none" stroke="#1F2124" stroke-width="3.4" stroke-linecap="round"/><path d="M30 0 C 30 18, 46 16, 46 30 C 46 38, 38 40, 30 42" fill="none" stroke="#5C6268" stroke-width="1" stroke-linecap="round" transform="translate(-.8 -.4)"/><path d="M14 58 C 16 46, 22 40, 30 40 C 38 40, 44 46, 46 58 Z" fill="#1E5A36"/><path d="M14 58 C 16 46, 22 40, 30 40" fill="none" stroke="#3C8A5A" stroke-width="2" stroke-linecap="round"/><rect x="12" y="56.5" width="36" height="3.4" rx="1.7" fill="#173F28"/><ellipse cx="30" cy="60.5" rx="13" ry="3.2" fill="#FFE9A8"/><ellipse cx="30" cy="60" rx="7" ry="1.8" fill="#FFFDF0"/></svg></span></div>
 
   <main class="spread">
+    <i class="glossbox" aria-hidden="true"><span class="sheen" id="sheen"><i class="glare"></i></span></i>
     <i class="crinkle" aria-hidden="true"></i><i class="tooth" aria-hidden="true"></i><i class="fr fr-t" aria-hidden="true"></i><i class="fr fr-r" aria-hidden="true"></i><i class="fr fr-b" aria-hidden="true"></i><i class="fr fr-l" aria-hidden="true"></i>
     <header class="title"><span class="hang-sh" id="hangSh" aria-hidden="true"></span><span class="ns ns-open hang" id="openBadge" data-open="false" role="button" tabindex="0" aria-expanded="false" aria-controls="weekHours"><svg class="wire" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 L50 0 L100 100"/></svg><i class="mount" aria-hidden="true"></i><svg class="cord" viewBox="0 0 30 64" preserveAspectRatio="none" aria-hidden="true"><path class="c1" d="M6 62 C 6 50, 1 44, 6 36 C 12 27, 25 34, 22 18 C 20 9, 16 6, 17 -6"/><path class="c2" d="M6 62 C 6 50, 1 44, 6 36 C 12 27, 25 34, 22 18 C 20 9, 16 6, 17 -6"/><rect class="cap" x="2.6" y="58" width="7" height="6" rx="1.5"/></svg><span class="sr" id="openText">Checking hours</span><span aria-hidden="true" class="neon-r tube"><i>O</i><i>P</i><i>E</i><i>N</i></span></span><div class="wk" id="weekHours" hidden><p class="wk-now" id="wkNow"></p><ul id="wkList"></ul></div>
       <div class="sign mk" aria-hidden="true"><svg class="wm" viewBox="0 0 760 430" aria-hidden="true">
@@ -1119,28 +1122,26 @@ function drawHeroPizza(out) {
   }
 
 if (!PHOTOS.heroVideo && !PHOTOS.hero) drawHeroPizza($("#heroPizza"));
+// the Pick-up & Delivery bang pops in once; then it drops the finished animation, which otherwise kept it (and what overlaps it) on layers of their own
+(() => { const b = $(".bang"); if (b) b.addEventListener("animationend", e => { if (e.animationName === "pop") b.style.animation = "none"; }); })();
 
 // ---------- the tape: their kitchen clip played back like a worn VHS, colour bleeding sideways, the tracking rolling now and then ----------
 // Until there is a clip, the drawn pizza turns slowly on a dark counter so the look can be judged. Everything is drawn small (448x336, about tape resolution) and stretched up soft.
-(() => {
-  const box = $("#vhs"), out = box.querySelector("canvas"), g = out.getContext("2d"), W = out.width; let H = out.height;
-  const mk = (w = W, h = H) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
-  let src, sg, ch, cg, cp, pg, nz, ng;
-  const size = () => { const r = box.getBoundingClientRect(); H = Math.max(200, Math.round(W * (r.height / r.width || .75))); out.height = H;
-    [src, sg] = mk(); [ch, cg] = mk(); [cp, pg] = mk(); [nz, ng] = mk(W * 2, H * 2);
+// The drawing is tapeKit. Where the browser allows, it runs in a background worker on a copy of the canvas, so scrolling, the sign's swing and taps never wait
+// on it; with a video clip to play, or no worker allowed (some viewers block them), it runs on the page as before.
+function tapeKit(out, mk, fx) {
+  // the tape is drawn at its own small size (W x H, on tc), then shown on out stretched to K rows per screen pixel, so the scan lines can go in as rows
+  const vg = out.getContext("2d"), W = out.width; let H = out.height, K = 1, HD = H, tc, g, src, sg, ch, cg, cp, pg, nz, ng, pie = null, media = () => null, mask = null;
+  if (!("filter" in vg)) fx = "";
+  const size = (h, vh) => { H = h; K = vh ? Math.max(1, Math.ceil(H / vh)) : 1; HD = vh ? Math.round(vh * K) : H; out.height = HD;
+    [tc, g] = mk(W, H); [src, sg] = mk(W, H); [ch, cg] = mk(W, H); [cp, pg] = mk(W, H); [nz, ng] = mk(W * 2, H * 2);
     const nd = ng.createImageData(W * 2, H * 2); for (let i = 0; i < nd.data.length; i += 4) { const v = Math.random() * 255 | 0; nd.data[i] = nd.data[i + 1] = nd.data[i + 2] = v; nd.data[i + 3] = 255; } ng.putImageData(nd, 0, 0); };
-  size(); let rs = 0; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { const r = box.getBoundingClientRect(); if (Math.abs(W * r.height / r.width - H) > 6) { size(); frame(performance.now(), true); } }, 200); });
-  const pie = $("#heroPizza"); let video = null, img = null;
-  if (PHOTOS.heroVideo) { video = document.createElement("video"); video.muted = true; video.loop = true; video.playsInline = true; video.preload = "auto";
-    ["muted", "playsinline", "loop"].forEach(a => video.setAttribute(a, "")); video.src = PHOTOS.heroVideo; box.appendChild(video); }
-  else if (PHOTOS.hero) { img = new Image(); img.decoding = "async"; img.src = PHOTOS.hero; }
   const cover = (m, mw, mh) => { const k = Math.max(W / mw, H / mh); sg.drawImage(m, (W - mw * k) / 2, (H - mh * k) / 2, mw * k, mh * k); };
   const source = t => {
-    if (video && video.readyState >= 2) return cover(video, video.videoWidth, video.videoHeight);
-    if (img && img.naturalWidth) return cover(img, img.naturalWidth, img.naturalHeight);
+    const m = media(); if (m) return cover(m.m, m.w, m.h);
     const bg = sg.createRadialGradient(W * .5, H * .4, H * .08, W * .5, H * .55, W * .72);   // a dark counter under one warm light
     bg.addColorStop(0, "#6A4528"); bg.addColorStop(.5, "#2E1C11"); bg.addColorStop(1, "#0C0806"); sg.fillStyle = bg; sg.fillRect(0, 0, W, H);
-    const d = W * .84; sg.save(); sg.translate(W / 2, H * .5); sg.rotate(t / 45000 * Math.PI * 2); sg.drawImage(pie, -d / 2, -d / 2, d, d); sg.restore(); };
+    if (pie) { const d = W * .84; sg.save(); sg.translate(W / 2, H * .5); sg.rotate(t / 45000 * Math.PI * 2); sg.drawImage(pie, -d / 2, -d / 2, d, d); sg.restore(); } };
   // the next tracking roll: a band that slides down the picture, its lines torn sideways
   let roll = null, nextRoll = 2500 + Math.random() * 4000, jy = 0;
   const frame = (t, still) => {
@@ -1155,28 +1156,85 @@ if (!PHOTOS.heroVideo && !PHOTOS.hero) drawHeroPizza($("#heroPizza"));
       if (!roll && t > nextRoll) roll = { start: t, len: 700 + Math.random() * 600, h: H * (.06 + Math.random() * .08) };
       if (roll) { const k = (t - roll.start) / roll.len;
         if (k >= 1) { roll = null; nextRoll = t + 5000 + Math.random() * 6000; }
-        else { const by = -roll.h + k * (H + roll.h); pg.globalCompositeOperation = "copy"; pg.drawImage(out, 0, 0);
+        else { const by = -roll.h + k * (H + roll.h); pg.globalCompositeOperation = "copy"; pg.drawImage(tc, 0, 0);
           for (let y = Math.max(0, by | 0); y < Math.min(H, by + roll.h); y += 2) { const off = (Math.random() - .3) * 22; g.drawImage(cp, 0, y, W, 2, off, y, W, 2); }
           g.fillStyle = "rgba(255,255,255,.5)"; for (let i = 0; i < 26; i++) g.fillRect(Math.random() * W, by + Math.random() * roll.h, 4 + Math.random() * 40, 1); } }
       jy = Math.random() < .02 ? (Math.random() < .5 ? -1 : 1) : 0;   // the odd jump of a line
     }
     // head-switching noise along the bottom edge, always there on tape
-    pg.globalCompositeOperation = "copy"; pg.drawImage(out, 0, 0); const hb = 10;
+    pg.globalCompositeOperation = "copy"; pg.drawImage(tc, 0, 0); const hb = 10;
     for (let y = H - hb; y < H; y++) g.drawImage(cp, 0, y, W, 1, 6 + (y - H + hb) * 1.6 + Math.random() * 5, y, W, 1);
     g.fillStyle = "rgba(255,255,255,.35)"; for (let i = 0; i < 10; i++) g.fillRect(Math.random() * W, H - Math.random() * hb, 8 + Math.random() * 30, 1);
+    // the tape's colour (punchier, a touch warm) applied here on the small picture rather than as a filter on the big one, which cost a whole-screen pass every frame
+    if (fx) { pg.globalCompositeOperation = "copy"; pg.drawImage(tc, 0, 0); g.save(); g.globalCompositeOperation = "copy"; g.filter = fx; g.drawImage(cp, 0, 0); g.restore(); }
+    // the torn, soft edges, cut here too instead of by a mask on the big box (that mask was another whole pass on every frame the tape moved)
+    // shown: stretched to the screen's rows; once the edges are baked in, the scan lines too (one dark screen pixel in three, like the old CSS lines)
+    vg.globalCompositeOperation = "copy"; vg.drawImage(tc, 0, 0, W, HD); vg.globalCompositeOperation = "source-over";
+    if (mask) { vg.fillStyle = "rgba(0,0,0,.2)"; for (let y = 0; y < HD; y += 3 * K) vg.fillRect(0, y, W, K);
+      vg.globalCompositeOperation = "destination-in"; vg.drawImage(mask, 0, 0, W, HD); vg.globalCompositeOperation = "source-over"; }
   };
-  let on = false, raf = 0, last = 0;
-  const loop = t => { raf = 0; if (!on) return; if (t - last > 40) { last = t; frame(t, false); } raf = requestAnimationFrame(loop); };
-  const start = () => { if (REDUCED) { frame(0, true); return; } if (video) video.play().catch(() => {}); if (!raf) raf = requestAnimationFrame(loop); };
-  const stop = () => { if (video) video.pause(); cancelAnimationFrame(raf); raf = 0; };
-  if (video) video.addEventListener("loadeddata", () => { if (REDUCED || !on) frame(0, true); });
-  if (img) img.addEventListener("load", () => frame(0, true));
-  frame(0, true);
+  return { size, frame, h: () => H, rows: () => HD / K, baked: !!fx, pie: p => { pie = p; }, media: f => { media = f; }, mask: m => { mask = m; } };
+}
+const TAPE_FX = "contrast(1.1) saturate(1.3) sepia(.12) brightness(1.04)";
+const TAPE_WORKER = `${tapeKit}
+const mk = (w, h) => { const c = new OffscreenCanvas(w, h); return [c, c.getContext("2d")]; };
+const RAF = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
+const CAF = self.cancelAnimationFrame ? id => self.cancelAnimationFrame(id) : id => clearTimeout(id);
+let kit = null, on = false, raf = 0, last = 0;
+const loop = t => { raf = 0; if (!on) return; if (t - last > 40) { last = t; kit.frame(t, false); } raf = RAF(loop); };
+onmessage = ({ data: d }) => {
+  if (d.canvas) { kit = tapeKit(d.canvas, mk, d.fx); kit.pie(d.pie); if (d.mask) kit.mask(d.mask); if (d.pic) kit.media(() => ({ m: d.pic, w: d.pic.width, h: d.pic.height })); kit.size(d.H, d.VH); kit.frame(0, true);
+    RAF(() => postMessage({ drawn: true, baked: kit.baked })); }
+  if (!kit) return;
+  if (d.H && (d.H !== kit.h() || d.VH !== kit.rows())) { kit.size(d.H, d.VH); kit.frame(performance.now(), true); }
+  if ("on" in d) { on = d.on; if (on && !raf) raf = RAF(loop); else if (!on && raf) { CAF(raf); raf = 0; } }
+};`;
+(() => {
+  const box = $("#vhs"); let out = box.querySelector("canvas"); const W = out.width;
+  const tapeH = () => { const r = box.getBoundingClientRect(); return Math.max(200, Math.round(W * (r.height / r.width || .75))); };
+  const rowsShown = () => Math.max(1, Math.round(box.getBoundingClientRect().height));   // screen pixels down the box (zoom included)
+  const pie = $("#heroPizza"); let video = null, img = null;
+  if (PHOTOS.heroVideo) { video = document.createElement("video"); video.muted = true; video.loop = true; video.playsInline = true; video.preload = "auto";
+    ["muted", "playsinline", "loop"].forEach(a => video.setAttribute(a, "")); video.src = PHOTOS.heroVideo; box.appendChild(video); }
+  else if (PHOTOS.hero) { img = new Image(); img.decoding = "async"; img.src = PHOTOS.hero; }
+  // on the page first: the still frame shows at once, and this keeps running if no worker takes over
+  const kit = tapeKit(out, (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; }, TAPE_FX);
+  kit.pie(pie); kit.media(() => video && video.readyState >= 2 ? { m: video, w: video.videoWidth, h: video.videoHeight } : img && img.naturalWidth ? { m: img, w: img.naturalWidth, h: img.naturalHeight } : null);
+  out.classList.toggle("baked", kit.baked);   // the colour is in the pixels: the canvas drops its CSS filter
+  kit.size(tapeH(), rowsShown()); kit.frame(0, true);
+  let on = false, raf = 0, last = 0, worker = null;
+  const loop = t => { raf = 0; if (!on) return; if (t - last > 40) { last = t; kit.frame(t, false); } raf = requestAnimationFrame(loop); };
+  const start = () => { if (worker) { worker.postMessage({ on: true }); return; } if (REDUCED) { kit.frame(0, true); return; } if (video) video.play().catch(() => {}); if (!raf) raf = requestAnimationFrame(loop); };
+  const stop = () => { if (worker) { worker.postMessage({ on: false }); return; } if (video) video.pause(); cancelAnimationFrame(raf); raf = 0; };
+  if (video) video.addEventListener("loadeddata", () => { if (REDUCED || !on) kit.frame(0, true); });
+  if (img) img.addEventListener("load", () => kit.frame(0, true));
+  let rs = 0; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { const h = tapeH(), vh = rowsShown(); if (Math.abs(h - kit.h()) > 6 || vh !== kit.rows()) { kit.size(h, vh); kit.frame(performance.now(), true); if (worker) worker.postMessage({ H: h, VH: vh }); } }, 200); });
   new IntersectionObserver(es => { on = es[0].isIntersecting && !document.hidden; on ? start() : stop(); }).observe(box);
   document.addEventListener("visibilitychange", () => { on = !document.hidden && box.getBoundingClientRect().bottom > 0; on ? start() : stop(); });
   // and checked by position too (on scroll, and shortly after load), in case the observer was left stuck while the page loaded hidden
   let rq = 0; const recheck = () => { rq = 0; const r = box.getBoundingClientRect(), v = r.bottom > 0 && r.top < innerHeight && !document.hidden; if (v !== on) { on = v; on ? start() : stop(); } };
   addEventListener("scroll", () => { rq || (rq = requestAnimationFrame(recheck)); }, { passive: true }); setTimeout(recheck, 1200); setTimeout(recheck, 3500);
+  // the box's torn edges: the same picture the CSS mask uses, drawn into the tape (cut every frame there, small), and the scan lines with it;
+  // then the CSS mask and lines come off. If the picture won't load or draw, the CSS mask simply stays.
+  const maskSrc = (getComputedStyle(box).maskImage || getComputedStyle(box).webkitMaskImage || "").match(/^url\("?(.*?)"?\)$/);
+  const edges = new Promise(res => { if (!maskSrc) return res(null); const im = new Image(); im.onload = () => { try { const c = document.createElement("canvas"); c.width = 800; c.height = 600;
+      c.getContext("2d").drawImage(im, 0, 0, 800, 600); res({ im, c }); } catch (e) { res(null); } }; im.onerror = () => res(null); im.src = maskSrc[1].replace("<svg ", "<svg width='800' height='600' "); });   // a real size, so its filters render at full detail
+  let maskBits = null;
+  edges.then(m => { if (m) { try { kit.mask(m.c); kit.frame(performance.now(), true); box.classList.add("baked"); maskBits = m.c; } catch (e) { kit.mask(null); box.classList.remove("baked"); } }
+    handOver(); });
+  // hand the drawing to a worker: a twin canvas is drawn there and swapped in once its first frame is up; if anything refuses, the page keeps drawing
+  const handOver = () => {
+  if (video || REDUCED || !window.Worker || !window.createImageBitmap || !("transferControlToOffscreen" in out)) return;
+  const go = pic => { let wk, url; const twin = out.cloneNode(false);
+    try { url = URL.createObjectURL(new Blob([TAPE_WORKER], { type: "text/javascript" })); wk = new Worker(url); } catch (e) { return; }
+    wk.onerror = () => { wk.terminate(); };
+    wk.onmessage = ({ data: d }) => { if (!d || !d.drawn || worker) return; cancelAnimationFrame(raf); raf = 0;
+      twin.classList.toggle("baked", !!d.baked); out.replaceWith(twin); out = twin; worker = wk; URL.revokeObjectURL(url); worker.postMessage({ on: on && !document.hidden }); };
+    let off; try { off = twin.transferControlToOffscreen(); } catch (e) { wk.terminate(); return; }
+    Promise.all([createImageBitmap(pie), maskBits ? createImageBitmap(maskBits) : null])
+      .then(([bm, mb]) => wk.postMessage({ canvas: off, pie: bm, pic, mask: mb, H: kit.h(), VH: kit.rows(), fx: TAPE_FX }, [off, bm, ...(mb ? [mb] : [])])).catch(() => wk.terminate()); };
+  if (img) { const ready = () => createImageBitmap(img).then(go, () => {}); img.complete && img.naturalWidth ? ready() : img.addEventListener("load", ready, { once: true }); } else go(null);
+  };
 })();
 
 // ---------- order (the coupon pile) ----------
@@ -1675,6 +1733,10 @@ render();
     const m = sign.querySelector(".mount"); sh.style.setProperty("--pivot", -(m.offsetTop + m.offsetHeight / 2) + "px"); };
   place(); addEventListener("resize", place); document.fonts && document.fonts.ready.then(place);
   if (REDUCED) return;
+  // the angle goes straight onto each piece's own transform: passing it through a CSS variable made the browser repaint the sign, and the page under it, every frame
+  const mount = sign.querySelector(".mount");
+  const put = a => { const d = a.toFixed(3) + "deg"; sign.style.rotate = d; if (mount) mount.style.rotate = (-a).toFixed(3) + "deg";
+    sh.style.transform = `translate(${(16 + a * 1.6).toFixed(2)}px, 24px) rotate(${d})`; };
   const K = 30, C = 2.1, GAIN = .0075, MAX = 16;          // stiffness (1/s²), damping (1/s), deg per (px/s), clamp
   let a = 0, v = 0, lastY = scrollY, lastT = 0, raf = 0, sv = 0;
   const step = t => {
@@ -1683,8 +1745,8 @@ render();
     sv += (vel - sv) * Math.min(1, dt * 12);                   // smoothed scroll speed
     const acc = -K * a - C * v + K * GAIN * sv;                  // spring back, damping, scroll push
     v += acc * dt; a += v * dt; a = Math.max(-MAX, Math.min(MAX, a));
-    sign.style.setProperty("--a", a.toFixed(3) + "deg"); sh.style.setProperty("--a", a.toFixed(3) + "deg"); sh.style.setProperty("--sx", (a * 1.6).toFixed(2) + "px");
-    if (Math.abs(a) < .02 && Math.abs(v) < .02 && Math.abs(sv) < 1) { a = v = sv = 0; sign.style.setProperty("--a", "0deg"); sh.style.setProperty("--a", "0deg"); sh.style.setProperty("--sx", "0px"); raf = 0; lastT = 0; return; }
+    put(a);
+    if (Math.abs(a) < .02 && Math.abs(v) < .02 && Math.abs(sv) < 1) { a = v = sv = 0; put(0); raf = 0; lastT = 0; return; }
     raf = requestAnimationFrame(step);
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(step); };   // lastY still holds where the page sat before this scroll
@@ -1711,28 +1773,25 @@ addEventListener("resize", alignHoles); new ResizeObserver(alignHoles).observe(d
     setTimeout(go, 4500 + Math.random() * 9000); };
   setTimeout(go, 2000 + Math.random() * 2500); })();
 
-// ---------- gloss: only the flyer sheet is glossy; the brick wall around it stays matte ----------
-(() => { const el = $("#sheen"), page = $(".spread"); let raf = 0, last = "";
-  const mask = () => { raf = 0; const z = window.PZ, H = innerHeight, r = page.getBoundingClientRect(), t = Math.max(0, Math.min(H, r.top)) / z, b = Math.max(0, Math.min(H, r.bottom)) / z;
-    const l = Math.max(0, r.left) / z, rt = Math.min(innerWidth, r.right) / z;
-    // a plain box clip, not a mask: a mask made the browser redraw the whole screen on every scrolled frame
-    const g = [t, b, l, rt].map(v => v.toFixed(2)).join();
-    if (g === last) return; last = g;   // most of the page sits mid-sheet, where nothing changes
-    const st = el.style; st.left = l + "px"; st.top = t + "px"; st.width = Math.max(0, rt - l) + "px"; st.height = Math.max(0, b - t) + "px";
-    st.setProperty("--ox", -l + "px"); st.setProperty("--oy", -t + "px"); };
-  const ask = () => raf || (raf = requestAnimationFrame(mask));
-  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); new ResizeObserver(ask).observe(page); mask(); document.fonts && document.fonts.ready.then(ask); })();
-
 // ---------- gloss: the sheen slides as you scroll, like tilting the paper ----------
+// One sweep across the screen for every ~1.3 screens you scroll, then back: the glare never leaves the sheet. Where the browser can tie an animation to the
+// scroll position, the band moves with the scroll itself (smooth, no work per frame); elsewhere it follows the scroll from here. The pointer nudges it a little.
 (() => {
-  const el = $("#sheen"); if (REDUCED) { el.style.setProperty("--sheen", "-8%"); return; }
-  let px = 0, raf = 0;
-  // one sweep across the screen for every ~1.3 screens you scroll, then back: the glare never leaves the sheet
-  const upd = () => { raf = 0; const t = scrollY / (innerHeight * 1.3), tri = 1 - Math.abs((t % 2) - 1);
-    const v = -19 + 36 * tri + px; el.style.setProperty("--sheen", v.toFixed(2) + "%"); };
-  addEventListener("scroll", () => raf || (raf = requestAnimationFrame(upd)), { passive: true });
-  addEventListener("pointermove", e => { px = (e.clientX / innerWidth - .5) * 12; raf || (raf = requestAnimationFrame(upd)); }, { passive: true });
-  upd();
+  const el = $("#sheen"), gl = el && el.querySelector(".glare"); if (!gl) return;
+  if (REDUCED) { gl.style.translate = "-8% 0"; return; }
+  const at = y => { const t = y / (innerHeight * 1.3), tri = 1 - Math.abs((t % 2) - 1); return -19 + 36 * tri; };
+  let anim = null, raf = 0, prx = 0, px = 0;
+  const follow = () => { raf = 0; gl.style.translate = at(scrollY).toFixed(2) + "% 0"; };
+  const tie = () => { raf = 0; const se = document.scrollingElement, max = se.scrollHeight - se.clientHeight;
+    if (anim) anim.cancel(); anim = null;
+    if (max <= 0) { gl.style.translate = at(0).toFixed(2) + "% 0"; return; }
+    const ys = []; for (let y = 0; y < max; y += innerHeight * 1.3) ys.push(y); ys.push(max);
+    anim = gl.animate(ys.map(y => ({ offset: y / max, translate: at(y).toFixed(2) + "% 0" })), { timeline: new ScrollTimeline({ source: se, axis: "block" }), fill: "both" }); };
+  let tied = false;
+  if (typeof ScrollTimeline === "function") { try { tie(); tied = true; } catch (e) { anim = null; } }
+  if (tied) { const again = () => raf || (raf = requestAnimationFrame(tie)); addEventListener("resize", again); new ResizeObserver(again).observe(document.body); }
+  else { addEventListener("scroll", () => raf || (raf = requestAnimationFrame(follow)), { passive: true }); addEventListener("resize", follow); follow(); }
+  addEventListener("pointermove", e => { px = (e.clientX / innerWidth - .5) * 12; prx || (prx = requestAnimationFrame(() => { prx = 0; el.style.setProperty("--px", px.toFixed(2) + "%"); })); }, { passive: true });
 })();
 
 // ---------- online checkout: the slip becomes a DoorDash Storefront checkout (only when ORDERING.online) ----------
